@@ -1,0 +1,37 @@
+# docker-compose.yml
+services:
+  users:
+    build:
+      context: ./users_service
+    ports:
+      - "5001:5001"
+    
+  data:
+    build:
+      context: ./data_service
+    ports:
+      - "5002:5002"
+    depends_on:
+      - users
+      
+  aux:
+    build:
+      context: ./aux_service
+    ports:
+      - "5003:5003"
+    depends_on:
+      - users
+
+  api_gateway:
+    build:
+      context: ./api_gateway
+    ports:
+      - "5000:5000"
+    environment:
+      - USERS_SERVICE_URL=http://users:5001
+      - DATA_SERVICE_URL=http://data:5002
+      - AUX_SERVICE_URL=http://aux:5003
+    depends_on:
+      - users
+      - data
+      - aux
